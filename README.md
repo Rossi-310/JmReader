@@ -74,7 +74,7 @@ jmcomic-kmp/
 
 | 组件 | 版本 |
 | :--- | :--- |
-| JDK（Gradle 编译运行时） | **21 LTS**（`gradle.properties` 中已通过 `org.gradle.java.home` 指定） |
+| JDK（Gradle 编译运行时） | **21 LTS**（`jvmToolchain(21)` 自动匹配本地 JDK 21；若系统默认 JDK 版本不同，请在 IDE 中指定 Gradle JVM 或在用户级 `~/.gradle/gradle.properties` 中设置 `org.gradle.java.home`） |
 | Gradle Wrapper | `9.9.3` |
 | Kotlin | `2.4.21` |
 | Android Gradle Plugin | `9.4.1` |
@@ -113,11 +113,19 @@ jmcomic-kmp/
 输出目录位于 `composeApp\build\compose\binaries\main\app\JMComic\`，运行其中的 `JMComic.exe` 即可使用（无需 `.msi` 安装包）。
 
 ### 4. 打包 Android Release APK
-确保根目录 `local.properties` 已正确配置 `sdk.dir`（且 `androidApp/jmcomic-release.jks` 签名文件就位），然后执行：
+确保根目录 `local.properties` 已正确配置 `sdk.dir`，然后执行：
 ```powershell
 .\gradlew.bat :androidApp:assembleRelease --no-daemon
 ```
 输出文件位于 `androidApp\build\outputs\apk\release\androidApp-release.apk`（已启用 R8 代码混淆与资源压缩）。
+
+如需使用自定义正式签名，请在根目录 `local.properties` 中配置以下字段（或设置对应的环境变量 `JM_SIGNING_*`）；未配置时 `assembleRelease` 会自动回退为 debug 签名，方便直接本地构建：
+```properties
+jm.signing.storeFile=你的签名文件路径.jks
+jm.signing.storePassword=keystore密码
+jm.signing.keyAlias=密钥别名
+jm.signing.keyPassword=密钥密码
+```
 
 校验签名与版本信息：
 ```powershell

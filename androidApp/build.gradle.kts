@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
@@ -16,12 +18,37 @@ android {
         versionName = "1.2.1"
     }
 
+    val localProps = Properties().apply {
+        val localPropsFile = rootProject.file("local.properties")
+        if (localPropsFile.isFile) {
+            localPropsFile.inputStream().use { load(it) }
+        }
+    }
+
+    fun signingProp(propKey: String, envKey: String): String? =
+        localProps.getProperty(propKey)?.takeIf { it.isNotBlank() }
+            ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
+
+    val releaseStorePath = signingProp("jm.signing.storeFile", "JM_SIGNING_STORE_FILE")
+    val releaseStorePassword = signingProp("jm.signing.storePassword", "JM_SIGNING_STORE_PASSWORD")
+    val releaseKeyAlias = signingProp("jm.signing.keyAlias", "JM_SIGNING_KEY_ALIAS")
+    val releaseKeyPassword = signingProp("jm.signing.keyPassword", "JM_SIGNING_KEY_PASSWORD")
+    val releaseStoreFile = releaseStorePath?.let { path ->
+        file(path).takeIf { it.isFile } ?: rootProject.file(path).takeIf { it.isFile }
+    }
+    val hasReleaseSigning = releaseStoreFile != null &&
+        releaseStorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+
     signingConfigs {
-        create("release") {
-            storeFile = file("jmcomic-release.jks")
-            storePassword = "jmcomic2026"
-            keyAlias = "jmcomic"
-            keyPassword = "jmcomic2026"
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -36,7 +63,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
