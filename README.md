@@ -91,7 +91,12 @@ jmcomic-kmp/
 
 ## 运行、测试与打包
 
-请在 `jmcomic-kmp/` 目录下执行以下 Windows 命令：
+请在项目根目录下执行以下 Windows 命令：
+
+### 0. 首次拉取配置（`local.properties`）
+- **使用 Android Studio / IntelliJ IDEA 打开**：IDE 同步 Gradle 时会自动生成 `local.properties` 并填入本机 `sdk.dir`，通常无需手动配置。
+- **纯命令行运行 / 构建**：若系统已配置 `ANDROID_HOME` 环境变量可直接执行；否则请复制 [local.properties.example](local.properties.example) 为 `local.properties` 并修改其中的 `sdk.dir`（Windows 路径建议使用 `/` 或 `\\`）。`local.properties` 已被 `.gitignore` 忽略，不会被提交。
+- 签名字段（`jm.signing.*`）为可选项，不配置也能正常运行和构建。
 
 ### 1. 运行 Windows 桌面端
 - **命令行**：
@@ -113,7 +118,7 @@ jmcomic-kmp/
 输出目录位于 `composeApp\build\compose\binaries\main\app\JMComic\`，运行其中的 `JMComic.exe` 即可使用（无需 `.msi` 安装包）。
 
 ### 4. 打包 Android Release APK
-确保根目录 `local.properties` 已正确配置 `sdk.dir`，然后执行：
+确保根目录 `local.properties`（可参考 [local.properties.example](local.properties.example)）已正确配置 `sdk.dir` 或已设置 `ANDROID_HOME`，然后执行：
 ```powershell
 .\gradlew.bat :androidApp:assembleRelease --no-daemon
 ```

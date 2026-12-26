@@ -1,0 +1,11 @@
+# Android SDK 路径（用 Android Studio / IDEA 打开项目会自动生成，或直接配置系统环境变量 ANDROID_HOME）
+# Windows 路径请使用正斜杠 / 或双反斜杠 \\（注意冒号在 .properties 中可转义为 \: 或直接写 C:/...）
+sdk.dir=C:/Users/<YourName>/AppData/Local/Android/Sdk
+
+# 以下为可选配置：仅在需要自定义 Android Release 正式签名时取消注释
+# 也可通过同名环境变量 JM_SIGNING_STORE_FILE / JM_SIGNING_STORE_PASSWORD / JM_SIGNING_KEY_ALIAS / JM_SIGNING_KEY_PASSWORD 传入
+# 未配置时 assembleRelease 会自动回退为 debug 签名，不影响本地构建与运行
+# jm.signing.storeFile=jmcomic-release.jks
+# jm.signing.storePassword=your_store_password
+# jm.signing.keyAlias=your_key_alias
+# jm.signing.keyPassword=your_key_password
