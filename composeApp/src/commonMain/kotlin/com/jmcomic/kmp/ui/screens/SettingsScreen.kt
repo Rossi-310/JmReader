@@ -308,7 +308,7 @@ fun SettingsScreen(
                                             if (!picked.isNullOrBlank()) {
                                                 container.updateSettings { it.copy(downloadRootPath = picked) }
                                             } else {
-                                                scope.launch { snackbarHostState.showSnackbar("当前平台默认保存到系统 Download/JMComic") }
+                                                scope.launch { snackbarHostState.showSnackbar("当前平台默认保存到应用私有目录（已隐藏，不出现在相册与最近文件）") }
                                             }
                                         }) { Text("更改") }
                                     }
@@ -602,7 +602,7 @@ fun SettingsScreen(
                         item {
                             SectionCard(title = "关于") {
                                 Text(
-                                    "JMComic KMP v1.2.0 · 移动端 API 协议 · Windows 11 & Android 15",
+                                    "JMComic KMP v1.2.1 · 移动端 API 协议 · Windows 11 & Android 15",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

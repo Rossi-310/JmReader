@@ -1,6 +1,6 @@
 # JMComic KMP
 
-基于 **Kotlin Multiplatform + Compose Multiplatform** 重构的跨平台 JM 漫画下载与在线/离线阅读客户端，面向 **Windows 11** 与 **Android 15**。当前版本：**`v1.2.0`**。
+基于 **Kotlin Multiplatform + Compose Multiplatform** 重构的跨平台 JM 漫画下载与在线/离线阅读客户端，面向 **Windows 11** 与 **Android 15**。当前版本：**`v1.2.1`**。
 
 项目完整复用并重构了 JM 移动端 APP API 协议（含动态域名解密、健康度评分故障切换、图片切片反混淆与加解密签名），桌面端提供免安装便携版，Android 端经自定义轻量图标与 R8 混淆裁剪后 Release APK 仅约 **3.14 MB**。
 
@@ -25,7 +25,7 @@
 - 基于 Kotlin 协程实现结构化并发下载（章节并发数 `1~4`、图片并发数 `1~12` 可调），支持暂停 / 继续 / 失败重试。
 - 原子临时文件写入（`.jm_part_*`），自动跳过 `.gif` 切片还原并保留完整动图原文件。
 - 可选导出 `ComicInfo.xml`（兼容 Komga / Kavita / Mihon）、`meta_jm.json` 及 `.cbz` 归档文件。
-- Android 15 下载时自动拉起 `dataSync` 前台服务保活并展示通知栏进度，支持写入公共 `Download/JMComic` 目录（严格分区存储环境下自动回退私有目录并通过 `MediaStore` 同步）。
+- Android 15 下载时自动拉起 `dataSync` 前台服务保活并展示通知栏进度，下载内容保存于应用外部私有目录（`Android/data/com.jmcomic.kmp.android/files/JMComic`）并自动写入 `.nomedia`，避免出现在系统相册和文件管理「最近文件」中。
 
 ### 统一 LRU 磁盘缓存（默认 1 GB）与秒开静默刷新
 - 新增统一磁盘缓存引擎 `JmDiskCache`，将两类缓存纳入**同一容量上限管理**：
@@ -56,7 +56,7 @@ jmcomic-kmp/
 │       ├── commonMain/           # 数据模型、常量、加解密契约、文本解析、切片算法
 │       ├── jvmSharedMain/        # OkHttp API 客户端、域名管理、LRU 磁盘缓存、下载引擎、CBZ/元数据导出
 │       ├── desktopMain/          # Windows Skia 图片编解码、sqlite-jdbc、文件路径/选择器
-│       ├── androidMain/          # Android Bitmap 编解码、SQLiteOpenHelper、MediaStore/FileProvider
+│       ├── androidMain/          # Android Bitmap 编解码、SQLiteOpenHelper、私有目录/.nomedia、FileProvider
 │       └── desktopTest/          # 核心单元测试（6 个测试类，19 项测试）
 ├── composeApp/                   # Compose Multiplatform 共享 UI 层
 │   └── src/
@@ -121,8 +121,8 @@ jmcomic-kmp/
 
 校验签名与版本信息：
 ```powershell
-apksigner.bat verify --verbose --print-certs release\JMComic-v1.2.0-Android.apk
-aapt2.exe dump badging release\JMComic-v1.2.0-Android.apk
+apksigner.bat verify --verbose --print-certs release\JMComic-v1.2.1-Android.apk
+aapt2.exe dump badging release\JMComic-v1.2.1-Android.apk
 ```
 
 > 提示：若在修改 `:core` 数据类或 `@Serializable` 枚举后遇到 Kotlin 增量编译快照异常，可在 Gradle 命令中附加 `"-Pkotlin.incremental=false"` 执行一次完整重编。
@@ -135,11 +135,15 @@ aapt2.exe dump badging release\JMComic-v1.2.0-Android.apk
 | :--- | :--- | :--- |
 | 数据库 (`jmcomic.db`) | `%LOCALAPPDATA%\JMComic\jmcomic.db` | 应用内部 `filesDir` |
 | 统一磁盘缓存（默认 1 GB） | `%LOCALAPPDATA%\JMComic\cache\`（`api/` 与 `images/`） | 应用 `cacheDir\jmcomic_images\`（`api/` 与 `images/`） |
-| 默认下载目录 | `%USERPROFILE%\Downloads\JMComic\` | 系统 `Download/JMComic/`（受限时回退至应用外部目录并通过 `MediaStore` 同步） |
+| 默认下载目录 | `%USERPROFILE%\Downloads\JMComic\` | `Android/data/com.jmcomic.kmp.android/files/JMComic/`（含 `.nomedia`，不进入相册/最近文件） |
 
 ---
 
 ## 更新日志
+
+### `v1.2.1`（`versionCode = 4`）
+- **修复**：Android 端下载目录改为应用外部私有目录（`Android/data/com.jmcomic.kmp.android/files/JMComic`）并在下载目录/专辑/章节内自动创建 `.nomedia`，停用 `MediaStore` 公共目录镜像写入，避免下载的 `.webp` / `.gif` 出现在系统相册与文件管理「最近文件」中。
+- **优化**：启动时自动将旧版默认的公共 `Download/JMComic` 下载路径迁移至私有目录，更新设置页提示文案。
 
 ### `v1.2.0`（`versionCode = 3`）
 - **新增**：双端原生 GIF / 动态 WebP 播放（Android `ImageDecoder` + `AnimatedImageDrawable`；Windows Skia `Codec`），保持漫画原始页码顺序。

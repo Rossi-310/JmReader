@@ -6,6 +6,8 @@ expect object PlatformPaths {
     fun appDataDir(): File
     fun cacheDir(): File
     fun defaultDownloadDir(): File
+    fun resolveEffectiveDownloadRoot(configuredPath: String): String
+    fun ensureHiddenFromMediaScan(dir: File)
     fun databasePath(): String
     fun openFolder(dir: File): Boolean
     fun pickDownloadDirectory(currentPath: String): String?

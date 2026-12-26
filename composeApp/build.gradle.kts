@@ -72,7 +72,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.AppImage)
             packageName = "JMComic"
-            packageVersion = "1.2.0"
+            packageVersion = "1.2.1"
             description = "JMComic KMP Downloader & Reader"
             vendor = "JMComicKmp"
 

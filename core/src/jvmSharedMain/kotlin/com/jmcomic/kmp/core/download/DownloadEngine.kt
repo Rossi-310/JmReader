@@ -223,6 +223,7 @@ class DownloadEngine(
 
         val albumRootDir = File(initialTask.outputDir)
         if (!albumRootDir.exists()) albumRootDir.mkdirs()
+        PlatformPaths.ensureHiddenFromMediaScan(albumRootDir)
 
         val relativeAlbumSubDir = albumRootDir.name
 
@@ -349,6 +350,7 @@ class DownloadEngine(
     ): ChapterDownloadResult = coroutineScope {
         val chapterDir = File(chapterTask.outputDir)
         if (!chapterDir.exists()) chapterDir.mkdirs()
+        PlatformPaths.ensureHiddenFromMediaScan(chapterDir)
 
         val relSubDir = if (isSingleChapterAlbum) {
             relativeAlbumSubDir
@@ -438,9 +440,8 @@ class DownloadEngine(
     }
 
     private fun resolveDownloadRoot(settings: AppSettings): File {
-        val custom = settings.downloadRootPath.trim()
-        val dir = if (custom.isNotBlank()) File(custom) else PlatformPaths.defaultDownloadDir()
-        if (!dir.exists()) dir.mkdirs()
+        val dir = File(PlatformPaths.resolveEffectiveDownloadRoot(settings.downloadRootPath))
+        PlatformPaths.ensureHiddenFromMediaScan(dir)
         return dir
     }
 

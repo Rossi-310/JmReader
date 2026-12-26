@@ -31,6 +31,11 @@ actual object PlatformPaths {
         return dir
     }
 
+    actual fun resolveEffectiveDownloadRoot(configuredPath: String): String =
+        configuredPath.trim().ifBlank { defaultDownloadDir().absolutePath }
+
+    actual fun ensureHiddenFromMediaScan(dir: File) = Unit
+
     actual fun databasePath(): String = File(appDataDir(), "jmcomic.db").absolutePath
 
     actual fun openFolder(dir: File): Boolean = runCatching {

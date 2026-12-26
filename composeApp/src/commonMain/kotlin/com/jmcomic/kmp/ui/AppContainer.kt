@@ -26,9 +26,12 @@ class AppContainer {
     val database: JmDatabase = createJmDatabase(PlatformPaths.databasePath())
 
     private val initialSettings: AppSettings = (database.loadSettings() ?: AppSettings()).let { loaded ->
-        if (loaded.downloadRootPath.isBlank()) {
-            loaded.copy(downloadRootPath = PlatformPaths.defaultDownloadDir().absolutePath)
-        } else loaded
+        val effectiveRoot = PlatformPaths.resolveEffectiveDownloadRoot(loaded.downloadRootPath)
+        if (effectiveRoot != loaded.downloadRootPath) {
+            loaded.copy(downloadRootPath = effectiveRoot).also { database.saveSettings(it) }
+        } else {
+            loaded
+        }
     }
 
     private val settingsLock = Any()
